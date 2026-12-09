@@ -1,0 +1,105 @@
+/* MarketNest - Custom Styles */
+
+body {
+    background-color: #f8f9fa;
+    font-family: Arial, sans-serif;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.4rem;
+}
+
+/* Product cards */
+.product-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    background: #fff;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.product-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.product-emoji {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.product-price {
+    color: #0d6efd;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Hero section */
+.hero-section {
+    background-color: #0d6efd;
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.hero-section h1 {
+    font-size: 2.5rem;
+}
+
+/* Cart badge */
+#cart-count {
+    font-size: 0.75rem;
+}
+
+/* Footer */
+footer {
+    margin-top: 40px;
+}
+
+/* Admin sidebar */
+.admin-sidebar {
+    min-height: 100vh;
+    background-color: #343a40;
+    padding-top: 20px;
+}
+
+.admin-sidebar a {
+    color: #adb5bd;
+    display: block;
+    padding: 10px 20px;
+    text-decoration: none;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a.active {
+    color: #fff;
+    background-color: #495057;
+}
+
+.admin-sidebar .sidebar-title {
+    color: #6c757d;
+    padding: 10px 20px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+/* Auth pages */
+.auth-wrapper {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
