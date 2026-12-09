@@ -24,8 +24,8 @@ if ($newPass !== $confirmPass) {
     exit;
 }
 
-if (strlen($newPass) < 6) {
-    header('Location: /marketnest/profile.php?error=Password+must+be+at+least+6+characters');
+if (strlen($newPass) < 8) {
+    header('Location: /marketnest/profile.php?error=Password+must+be+at+least+8+characters');
     exit;
 }
 

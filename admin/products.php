@@ -12,7 +12,7 @@ $pdo = db();
 
 // Load all products — stock lives directly on the products table
 $products = $pdo->query(
-    'SELECT product_id, product_name, category, price, stock, description
+    'SELECT product_id, product_name, category, price, stock, description, image
      FROM products
      ORDER BY product_id ASC'
 )->fetchAll();
@@ -35,10 +35,11 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
 
 <div class="card p-3">
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover align-middle">
             <thead class="table-dark">
                 <tr>
                     <th>#</th>
+                    <th>Image</th>
                     <th>Name</th>
                     <th>Category</th>
                     <th>Price</th>
@@ -48,16 +49,24 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
             </thead>
             <tbody>
                 <?php if (empty($products)): ?>
-                <tr><td colspan="6" class="text-muted text-center">No products found.</td></tr>
+                <tr><td colspan="7" class="text-muted text-center">No products found.</td></tr>
                 <?php else: ?>
                 <?php foreach ($products as $p): ?>
                 <tr>
                     <td><?= $p['product_id'] ?></td>
+                    <td>
+                        <?php if (!empty($p['image'])): ?>
+                            <img src="../assets/images/products/<?= htmlspecialchars($p['image']) ?>"
+                                 alt="<?= htmlspecialchars($p['product_name']) ?>"
+                                 style="width:50px;height:50px;object-fit:cover;border-radius:4px;">
+                        <?php else: ?>
+                            <span class="text-muted" style="font-size:0.8rem;">No image</span>
+                        <?php endif; ?>
+                    </td>
                     <td><?= htmlspecialchars($p['product_name']) ?></td>
                     <td><?= htmlspecialchars($p['category'] ?? '—') ?></td>
                     <td>$<?= number_format($p['price'], 2) ?></td>
                     <td>
-                        <!-- Red badge if 10 or fewer, green if more -->
                         <?php if ($p['stock'] <= 10): ?>
                             <span class="badge bg-danger"><?= $p['stock'] ?></span>
                         <?php else: ?>
@@ -65,7 +74,6 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                         <?php endif; ?>
                     </td>
                     <td>
-                        <!-- Edit button opens a modal pre-filled with this product's data -->
                         <button class="btn btn-sm btn-warning"
                                 data-bs-toggle="modal"
                                 data-bs-target="#editModal"
@@ -73,10 +81,10 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                                 data-name="<?= htmlspecialchars($p['product_name'], ENT_QUOTES) ?>"
                                 data-price="<?= $p['price'] ?>"
                                 data-desc="<?= htmlspecialchars($p['description'] ?? '', ENT_QUOTES) ?>"
-                                data-stock="<?= $p['stock'] ?>">
+                                data-stock="<?= $p['stock'] ?>"
+                                data-image="<?= htmlspecialchars($p['image'] ?? '', ENT_QUOTES) ?>">
                             Edit
                         </button>
-                        <!-- Delete posts a hidden form to the delete action -->
                         <form method="POST" action="../actions/admin/product-delete.php" class="d-inline"
                               onsubmit="return confirm('Delete this product permanently?')">
                             <input type="hidden" name="id" value="<?= $p['product_id'] ?>">
@@ -99,7 +107,7 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                 <h5 class="modal-title">Add New Product</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form method="POST" action="../actions/admin/product-add.php">
+            <form method="POST" action="../actions/admin/product-add.php" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Product Name</label>
@@ -127,6 +135,11 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                         <label class="form-label">Description</label>
                         <textarea name="description" class="form-control" rows="3"></textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Product Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <div class="form-text">JPG, PNG, GIF or WEBP — max 5 MB</div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -145,9 +158,10 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                 <h5 class="modal-title">Edit Product</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form method="POST" action="../actions/admin/product-update.php">
+            <form method="POST" action="../actions/admin/product-update.php" enctype="multipart/form-data">
                 <div class="modal-body">
                     <input type="hidden" name="id" id="edit-id">
+                    <input type="hidden" name="current_image" id="edit-current-image">
                     <div class="mb-3">
                         <label class="form-label">Product Name</label>
                         <input type="text" name="name" id="edit-name" class="form-control" required>
@@ -166,6 +180,12 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
                         <label class="form-label">Description</label>
                         <textarea name="description" id="edit-desc" class="form-control" rows="3"></textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Product Image</label>
+                        <div id="edit-image-preview" class="mb-2"></div>
+                        <input type="file" name="image" id="edit-image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <div class="form-text">Leave blank to keep the current image. JPG, PNG, GIF or WEBP — max 5 MB</div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -177,14 +197,22 @@ $categories = $pdo->query('SELECT CategoryID, CategoryType FROM category ORDER B
 </div>
 
 <script>
-// When the Edit modal opens, copy data-* from the clicked button into the form fields
 document.getElementById('editModal').addEventListener('show.bs.modal', function (e) {
-    var btn = e.relatedTarget; // the button that triggered the modal
-    document.getElementById('edit-id').value    = btn.dataset.id;
-    document.getElementById('edit-name').value  = btn.dataset.name;
-    document.getElementById('edit-price').value = btn.dataset.price;
-    document.getElementById('edit-stock').value = btn.dataset.stock;
-    document.getElementById('edit-desc').value  = btn.dataset.desc;
+    var btn = e.relatedTarget;
+    document.getElementById('edit-id').value            = btn.dataset.id;
+    document.getElementById('edit-name').value          = btn.dataset.name;
+    document.getElementById('edit-price').value         = btn.dataset.price;
+    document.getElementById('edit-stock').value         = btn.dataset.stock;
+    document.getElementById('edit-desc').value          = btn.dataset.desc;
+    document.getElementById('edit-current-image').value = btn.dataset.image;
+
+    // Show current image thumbnail if one exists
+    var preview = document.getElementById('edit-image-preview');
+    if (btn.dataset.image) {
+        preview.innerHTML = '<img src="../assets/images/products/' + btn.dataset.image + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;" alt="Current image">';
+    } else {
+        preview.innerHTML = '<span class="text-muted" style="font-size:0.85rem;">No current image</span>';
+    }
 });
 </script>
 

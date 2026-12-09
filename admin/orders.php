@@ -14,6 +14,23 @@ $pdo = db();
 $orders = $pdo->query(
     'SELECT * FROM orders ORDER BY CreatedAt DESC'
 )->fetchAll();
+
+// Load the items (order_items table) for these orders, grouped by order number
+$itemsByOrder = [];
+if (!empty($orders)) {
+    $itemStmt = db()->prepare(
+        'SELECT oi.order_number, oi.quantity, oi.price, p.product_name
+         FROM order_items oi
+         JOIN products p ON oi.product_id = p.product_id
+         JOIN orders o ON oi.order_number = o.order_number
+         
+         ORDER BY oi.item_id'
+    );
+    $itemStmt->execute([]);
+    foreach ($itemStmt->fetchAll() as $row) {
+        $itemsByOrder[$row['order_number']][] = $row;
+    }
+}
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -39,12 +56,13 @@ $orders = $pdo->query(
                     <th>Date</th>
                     <th>Total</th>
                     <th>Status</th>
+                    <th>Items</th>
                     <th>Update Status</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($orders)): ?>
-                <tr><td colspan="7" class="text-muted text-center">No orders yet.</td></tr>
+                <tr><td colspan="8" class="text-muted text-center">No orders yet.</td></tr>
                 <?php else: ?>
                 <?php foreach ($orders as $o): ?>
                 <tr>
@@ -62,7 +80,13 @@ $orders = $pdo->query(
                             default     => 'bg-warning text-dark',
                         };
                         ?>
-                        <span class="badge <?= $badgeClass ?>"><?= $o['status'] ?></span>
+                        <span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($o['status']) ?></span>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-bs-toggle="collapse" data-bs-target="#items-<?= htmlspecialchars($o['order_number']) ?>">
+                            View items (<?= count($itemsByOrder[$o['order_number']] ?? []) ?>)
+                        </button>
                     </td>
                     <td>
                         <!-- Mini form: pick a new status and click Update -->
@@ -75,6 +99,28 @@ $orders = $pdo->query(
                             </select>
                             <button type="submit" class="btn btn-sm btn-primary">Update</button>
                         </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="items-<?= htmlspecialchars($o['order_number']) ?>">
+                    <td colspan="8" class="bg-light">
+                        <?php $its = $itemsByOrder[$o['order_number']] ?? []; ?>
+                        <?php if (empty($its)): ?>
+                            <span class="text-muted small">No items recorded for this order.</span>
+                        <?php else: ?>
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Product</th><th>Qty</th><th>Price each</th><th>Subtotal</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($its as $it): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($it['product_name']) ?></td>
+                                    <td><?= (int)$it['quantity'] ?></td>
+                                    <td>$<?= number_format($it['price'], 2) ?></td>
+                                    <td>$<?= number_format($it['price'] * $it['quantity'], 2) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>

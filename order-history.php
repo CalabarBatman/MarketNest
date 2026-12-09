@@ -17,6 +17,23 @@ $stmt = db()->prepare(
 );
 $stmt->execute([$_SESSION['user_id']]);
 $orders = $stmt->fetchAll();
+
+// Load the items (order_items table) for these orders, grouped by order number
+$itemsByOrder = [];
+if (!empty($orders)) {
+    $itemStmt = db()->prepare(
+        'SELECT oi.order_number, oi.quantity, oi.price, p.product_name
+         FROM order_items oi
+         JOIN products p ON oi.product_id = p.product_id
+         JOIN orders o ON oi.order_number = o.order_number
+         WHERE o.UserID = ?
+         ORDER BY oi.item_id'
+    );
+    $itemStmt->execute([$_SESSION['user_id']]);
+    foreach ($itemStmt->fetchAll() as $row) {
+        $itemsByOrder[$row['order_number']][] = $row;
+    }
+}
 ?>
 
 <h2 class="mb-4">My Orders</h2>
@@ -34,6 +51,7 @@ $orders = $stmt->fetchAll();
                     <th>Date</th>
                     <th>Total</th>
                     <th>Status</th>
+                    <th>Items</th>
                 </tr>
             </thead>
             <tbody>
@@ -52,7 +70,35 @@ $orders = $stmt->fetchAll();
                             default     => 'bg-warning text-dark',
                         };
                         ?>
-                        <span class="badge <?= $badge ?>"><?= $order['status'] ?></span>
+                        <span class="badge <?= $badge ?>"><?= htmlspecialchars($order['status']) ?></span>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-bs-toggle="collapse" data-bs-target="#items-<?= htmlspecialchars($order['order_number']) ?>">
+                            View items (<?= count($itemsByOrder[$order['order_number']] ?? []) ?>)
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="items-<?= htmlspecialchars($order['order_number']) ?>">
+                    <td colspan="5" class="bg-light">
+                        <?php $its = $itemsByOrder[$order['order_number']] ?? []; ?>
+                        <?php if (empty($its)): ?>
+                            <span class="text-muted small">No items recorded for this order.</span>
+                        <?php else: ?>
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Product</th><th>Qty</th><th>Price each</th><th>Subtotal</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($its as $it): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($it['product_name']) ?></td>
+                                    <td><?= (int)$it['quantity'] ?></td>
+                                    <td>$<?= number_format($it['price'], 2) ?></td>
+                                    <td>$<?= number_format($it['price'] * $it['quantity'], 2) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>

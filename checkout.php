@@ -104,7 +104,8 @@ $user = $stmt->fetch();
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+// main.js calls onCartReady() once the cart is loaded
+function onCartReady() {
     var cart = getCart();
     var total = 0;
     var html  = '';
@@ -133,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '</div>';
 
     document.getElementById('checkout-summary').innerHTML = html;
-});
+}
 
 // Before the form submits, put the cart JSON into the hidden field
 document.getElementById('checkout-form').addEventListener('submit', function() {

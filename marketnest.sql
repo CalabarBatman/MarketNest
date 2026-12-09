@@ -45,7 +45,7 @@ CREATE TABLE `admins` (
 
 -- Default admin account: username=admin, password=admin123
 INSERT INTO `admins` (`username`, `email`, `password`, `CreatedBy`) VALUES
-('admin', 'admin@marketnest.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'system');
+('admin', 'admin@marketnest.com', '$2y$10$PUeHsuOY6kT4QpNX9lbREuZCpWWVCJDFsRJMRQ97FfldlIrLp.o8K', 'system');
 
 -- --------------------------------------------------------
 -- 3. admin_settings — site-wide configuration set by admins
@@ -66,7 +66,8 @@ INSERT INTO `admin_settings` (`setting_key`, `setting_value`, `CreatedBy`) VALUE
 ('site_name',    'MarketNest',  'admin'),
 ('currency',     'CAD',         'admin'),
 ('tax_rate',     '0.13',        'admin'),
-('contact_email','admin@marketnest.com', 'admin');
+('contact_email','admin@marketnest.com', 'admin'),
+('show_reset_links', '1',        'admin');  -- demo mode: show password reset links on screen (no mail server on XAMPP)
 
 -- --------------------------------------------------------
 -- 4. category — product categories
@@ -98,6 +99,7 @@ CREATE TABLE `products` (
   `price`        decimal(10,2) NOT NULL CHECK (`price` >= 0),
   `stock`        int(11)       NOT NULL DEFAULT 0 CHECK (`stock` >= 0),
   `description`  text          DEFAULT NULL,
+  `image`        varchar(255)  DEFAULT NULL,  -- filename in assets/images/products/
   `CreatedAt`    timestamp     NOT NULL DEFAULT current_timestamp(),
   `CreatedBy`    varchar(100)  NOT NULL DEFAULT 'admin',
   PRIMARY KEY (`product_id`)

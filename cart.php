@@ -11,9 +11,10 @@ include 'includes/header.php';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+// main.js calls onCartReady() once the cart (local or saved in the database) is loaded
+function onCartReady() {
     renderCart();
-});
+}
 
 function renderCart() {
     var cart = getCart();
@@ -72,7 +73,7 @@ function updateQty(id, newQty) {
     if (newQty < 1) newQty = 1;
     var cart = getCart();
     for (var i = 0; i < cart.length; i++) {
-        if (cart[i].id === id) {
+        if (cart[i].id == id) {
             cart[i].qty = newQty;
             break;
         }
@@ -84,7 +85,7 @@ function updateQty(id, newQty) {
 
 function removeItem(id) {
     var cart = getCart();
-    cart = cart.filter(function(item) { return item.id !== id; });
+    cart = cart.filter(function(item) { return item.id != id; });
     saveCart(cart);
     updateCartCount();
     renderCart();

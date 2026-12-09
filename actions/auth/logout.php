@@ -10,7 +10,7 @@ require_once '../../config/auth.php';
 session_destroy();
 
 // Also clear the "remember me" cookie by setting its expiry to the past
-setcookie('mn_remember', '', time() - 3600, '/');
+clearRememberCookie();
 
 // Send them back to the login page
 header('Location: ../../login.php?success=You+have+been+logged+out');

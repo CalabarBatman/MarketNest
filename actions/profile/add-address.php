@@ -25,10 +25,10 @@ if ($street === '' || $city === '' || $postal === '') {
 
 $pdo = db();
 $stmt = $pdo->prepare(
-    'INSERT INTO addresses (UserID, street, city, postal_code)
-     VALUES (?, ?, ?, ?)'
+    'INSERT INTO addresses (UserID, street, city, postal_code, CreatedBy)
+     VALUES (?, ?, ?, ?, ?)'
 );
-$stmt->execute([$userId, $street, $city, $postal]);
+$stmt->execute([$userId, $street, $city, $postal, $_SESSION['user_email'] ?? 'customer']);
 
 header('Location: /marketnest/profile.php?success=Address+added');
 exit;

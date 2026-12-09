@@ -42,10 +42,16 @@ if (!$product) {
 </nav>
 
 <div class="row">
-    <!-- Product image placeholder -->
+    <!-- Product image -->
     <div class="col-md-4 text-center">
-        <div class="card p-4">
-            <span style="font-size:8rem">🛍️</span>
+        <div class="card p-2">
+            <?php if (!empty($product['image'])): ?>
+                <img src="assets/images/products/<?= htmlspecialchars($product['image']) ?>"
+                     alt="<?= htmlspecialchars($product['product_name']) ?>"
+                     style="width:100%;max-height:320px;object-fit:contain;background:#f8f8f8;border-radius:6px;">
+            <?php else: ?>
+                <span style="font-size:8rem">🛍️</span>
+            <?php endif; ?>
         </div>
     </div>
 

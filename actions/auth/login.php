@@ -37,16 +37,16 @@ if (!$user || !password_verify($password, $user['password'])) {
     exit;
 }
 
-// Login successful — save user info in the session
+// Login successful — get a fresh session ID (prevents session fixation), then save user info
+session_regenerate_id(true);
 $_SESSION['user_id']    = $user['UserID'];
 $_SESSION['user_name']  = $user['Fname'];
 $_SESSION['user_email'] = $user['EmailAddress'];
 
-// If "Remember Me" was checked, set a cookie that lasts 30 days
-// The cookie stores the user's ID so we can restore their session later
+// If "Remember Me" was checked, set a signed cookie that lasts 30 days.
+// config/auth.php reads this cookie on later visits and logs the user back in.
 if (!empty($_POST['remember_me'])) {
-    $cookieValue = base64_encode($user['UserID'] . ':' . $user['EmailAddress']);
-    setcookie('mn_remember', $cookieValue, time() + (30 * 24 * 60 * 60), '/'); // 30 days
+    setRememberCookie((int)$user['UserID'], (string)$user['password']);
 }
 
 // Send the user to the home page

@@ -26,6 +26,16 @@ if (empty($first) || empty($last) || empty($email) || empty($password)) {
     exit;
 }
 
+// Make sure the email looks valid and the password is long enough
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    header('Location: ../../register.php?error=Please+enter+a+valid+email+address');
+    exit;
+}
+if (strlen($password) < 8) {
+    header('Location: ../../register.php?error=Password+must+be+at+least+8+characters');
+    exit;
+}
+
 // Make sure the two passwords match
 if ($password !== $confirm) {
     header('Location: ../../register.php?error=Passwords+do+not+match');
@@ -45,14 +55,15 @@ $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
 // Insert the new user into the database
 $stmt = db()->prepare(
-    'INSERT INTO user (Fname, Lname, EmailAddress, password) VALUES (?, ?, ?, ?)'
+    'INSERT INTO user (Fname, Lname, EmailAddress, password, CreatedBy) VALUES (?, ?, ?, ?, ?)'
 );
-$stmt->execute([$first, $last, $email, $hashedPassword]);
+$stmt->execute([$first, $last, $email, $hashedPassword, 'self-registration']);
 
 // Get the new user's ID (the auto-incremented value)
 $newUserId = db()->lastInsertId();
 
-// Automatically log the user in after they register
+// Automatically log the user in after they register (fresh session ID first)
+session_regenerate_id(true);
 $_SESSION['user_id']    = $newUserId;
 $_SESSION['user_name']  = $first;
 $_SESSION['user_email'] = $email;

@@ -34,7 +34,10 @@ if ($orderNum) {
 
 <!-- Clear the cart in localStorage after a successful order -->
 <script>
-clearCart();
+// Runs after main.js has loaded the cart
+function onCartReady() {
+    clearCart();
+}
 </script>
 
 <?php include 'includes/footer.php'; ?>

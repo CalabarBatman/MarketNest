@@ -56,7 +56,13 @@ $categories = $catStmt->fetchAll();
     <?php foreach ($featuredProducts as $p): ?>
     <div class="col-md-3 col-sm-6 mb-4">
         <div class="product-card">
+            <?php if (!empty($p['image'])): ?>
+            <img src="assets/images/products/<?= htmlspecialchars($p['image']) ?>"
+                 alt="<?= htmlspecialchars($p['product_name']) ?>"
+                 style="width:100%;height:160px;object-fit:contain;background:#f8f8f8;border-radius:6px;margin-bottom:10px;">
+            <?php else: ?>
             <span class="product-emoji">🛍️</span>
+            <?php endif; ?>
             <h6><?= htmlspecialchars($p['product_name']) ?></h6>
             <span class="badge bg-secondary mb-2"><?= htmlspecialchars($p['category']) ?></span><br>
             <span class="product-price">$<?= number_format($p['price'], 2) ?></span><br>
